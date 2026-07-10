@@ -1,0 +1,11 @@
+[theme]
+# IBM Carbon 팔레트
+primaryColor = "#0f62fe"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f4f4"
+textColor = "#161616"
+font = "sans serif"
+
+[server]
+# 업로드 파일 크기 여유 (DOCX)
+maxUploadSize = 50

@@ -1,0 +1,16 @@
+_backup
+.bob
+outputfile
+venv
+~*
+.DS_Store
+.vscode
+계약서원본
+현업제공
+.env
+__pycache__
+*.pyc
+
+# 배포(github.com) 제외 — 고객/사업 문서 및 샘플 계약(SoW)
+inputfile/
+BOB_분석요청_프롬프트.md

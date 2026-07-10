@@ -1,0 +1,236 @@
+/* IBM Carbon 스타일 커스텀 CSS (Streamlit 주입용) */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --ibm-blue-60: #0f62fe;
+  --ibm-blue-70: #0043ce;
+  --ibm-gray-100: #161616;
+  --ibm-gray-70: #525252;
+  --ibm-gray-20: #e0e0e0;
+  --ibm-gray-10: #f4f4f4;
+  --ibm-red-60: #da1e28;
+  --ibm-yellow-30: #f1c21b;
+  --ibm-green-50: #24a148;
+}
+
+/* 전역 폰트 */
+html, body, [class*="css"], .stApp, .stMarkdown, button, input, textarea, select {
+  font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+code, pre, .stCode, [data-testid="stJson"] {
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* Carbon은 각진 모서리 — 라운드 최소화 */
+.stButton > button,
+.stDownloadButton > button,
+[data-testid="stFileUploaderDropzone"],
+.ibm-card,
+.stTextArea textarea,
+.stTextInput input {
+  border-radius: 0 !important;
+}
+
+/* 헤더 배너 */
+.ibm-header {
+  border-left: 4px solid var(--ibm-blue-60);
+  padding: 0.25rem 0 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.ibm-header h1 {
+  font-weight: 600;
+  font-size: 1.9rem;
+  color: var(--ibm-gray-100);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.ibm-header p {
+  color: var(--ibm-gray-70);
+  margin: 0.35rem 0 0 0;
+  font-size: 0.95rem;
+}
+
+/* 섹션 제목 */
+.ibm-step {
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ibm-gray-100);
+  margin: 1.25rem 0 0.5rem 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--ibm-gray-20);
+}
+.ibm-step .ibm-step-num {
+  display: inline-block;
+  min-width: 1.6rem;
+  color: var(--ibm-blue-60);
+  font-weight: 700;
+}
+
+/* 지표 카드 */
+.ibm-card {
+  background: #ffffff;
+  border: 1px solid var(--ibm-gray-20);
+  border-top: 3px solid var(--ibm-blue-60);
+  padding: 1rem 1.1rem;
+  height: 100%;
+  box-shadow: 0 1px 2px rgba(22, 22, 22, 0.06), 0 2px 8px rgba(22, 22, 22, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ibm-card:hover {
+  box-shadow: 0 2px 4px rgba(22, 22, 22, 0.10), 0 6px 16px rgba(22, 22, 22, 0.08);
+  transform: translateY(-1px);
+}
+.ibm-card .ibm-card-label {
+  color: var(--ibm-gray-70);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
+}
+.ibm-card .ibm-card-value {
+  color: var(--ibm-gray-100);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.ibm-card .ibm-card-sub {
+  color: var(--ibm-gray-70);
+  font-size: 0.8rem;
+  margin-top: 0.3rem;
+}
+
+/* 프라이머리 버튼 (Carbon blue) */
+.stButton > button[kind="primary"],
+.stDownloadButton > button {
+  background-color: var(--ibm-blue-60);
+  border: 1px solid var(--ibm-blue-60);
+  color: #ffffff;
+}
+.stButton > button[kind="primary"]:hover,
+.stDownloadButton > button:hover {
+  background-color: var(--ibm-blue-70);
+  border-color: var(--ibm-blue-70);
+  color: #ffffff;
+}
+
+/* 리스크 배지 */
+.ibm-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  border-radius: 0;
+}
+.ibm-badge-high { background: var(--ibm-red-60); }
+.ibm-badge-medium { background: var(--ibm-yellow-30); color: var(--ibm-gray-100); }
+.ibm-badge-low { background: var(--ibm-green-50); }
+
+/* 사이드바 톤 */
+[data-testid="stSidebar"] {
+  background: var(--ibm-gray-10);
+  border-right: 1px solid var(--ibm-gray-20);
+}
+
+/* 스텝 상태 리스트 (사이드바) */
+.ibm-steplist { list-style: none; padding: 0; margin: 0.5rem 0; }
+.ibm-steplist li {
+  padding: 0.35rem 0;
+  color: var(--ibm-gray-70);
+  font-size: 0.9rem;
+}
+.ibm-steplist li.done { color: var(--ibm-green-50); font-weight: 600; }
+.ibm-steplist li.active { color: var(--ibm-blue-60); font-weight: 600; }
+
+/* ===== IBM 엔터프라이즈 브랜딩 (Carbon UI Shell) ===== */
+
+/* IBM 8-bar 로고 흉내: 글자에 가로 줄무늬를 clip */
+.ibm-logo {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  display: inline-block;
+  background-image: repeating-linear-gradient(
+    180deg, var(--ibm-blue-60) 0 3px, transparent 3px 5px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 상단 앱바 (Carbon UI Shell header) */
+.ibm-appbar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--ibm-gray-100);
+  color: var(--ibm-gray-10);
+  height: 48px;
+  padding: 0 1.1rem;
+  margin: 0 0 1.25rem 0;
+}
+.ibm-appbar .ibm-logo {
+  /* 어두운 바 위에서는 흰색 줄무늬 */
+  background-image: repeating-linear-gradient(
+    180deg, #ffffff 0 3px, transparent 3px 5px
+  );
+  font-size: 1.4rem;
+}
+.ibm-appbar-sep {
+  width: 1px;
+  height: 22px;
+  background: #4d4d4d;
+}
+.ibm-appbar-suite {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #c6c6c6;
+}
+.ibm-appbar-spacer { flex: 1 1 auto; }
+.ibm-appbar-env {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8d8d8d;
+}
+
+/* 사이드바 브랜드 마크 */
+.ibm-side-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0 0.9rem 0;
+  border-bottom: 1px solid var(--ibm-gray-20);
+  margin-bottom: 0.6rem;
+}
+.ibm-side-brand .ibm-logo { font-size: 1.5rem; }
+.ibm-side-brand-suite {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ibm-gray-70);
+}
+.ibm-side-brand-app {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ibm-gray-100);
+  line-height: 1.2;
+}
+
+/* 헤더 배너를 앱바와 함께 조금 더 정제 */
+.ibm-header { margin-top: 0.25rem; }
+.ibm-header h1 { font-size: 2rem; }
+
+/* 다운로드/프라이머리 버튼에 미묘한 상호작용 */
+.stButton > button[kind="primary"],
+.stDownloadButton > button {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 0.12s ease;
+}
