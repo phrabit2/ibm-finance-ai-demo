@@ -50,26 +50,46 @@ def _endpoint(namespace: str, suffix: str) -> str:
     return f"{ICA_BASE_URL.rstrip('/')}/{namespace.strip('/')}/{suffix.lstrip('/')}"
 
 
-def list_models(namespace: str = ICA_NAMESPACE, api_key: str | None = None) -> list[dict]:
-    """해당 네임스페이스에서 사용 가능한 모델 목록을 반환한다.
+def probe_models(
+    namespace: str = ICA_NAMESPACE, api_key: str | None = None
+) -> tuple[list[dict], str | None]:
+    """모델 목록을 조회하고 (목록, 오류메시지)를 반환한다.
 
-    각 항목은 {"label": 표시용 이름, "value": chat 호출용 식별자} 형태.
-    - assistants/agents: label=name(사람이 읽는 이름), value=id(uuid) — chat은 id를 요구함
-    - chat-models: label=name(있으면) 또는 id, value=id
-
-    실패하면 빈 리스트를 반환한다(앱은 수동 입력으로 폴백).
+    성공 시 오류메시지는 None. 실패 시 목록은 빈 리스트이고, 실제 원인(인증/네트워크/
+    Cloudflare 차단/JSON 파싱 실패 등)을 사람이 읽을 수 있는 문자열로 담는다.
+    배포 환경(클라우드 IP 차단 등) 디버깅을 위해 실패 원인을 노출하는 것이 목적.
     """
     try:
         key = get_api_key(api_key)
-    except AnalysisError:
-        return []
+    except AnalysisError as exc:
+        return [], str(exc)
+
     url = _endpoint(namespace, "models")
     try:
         resp = requests.get(url, headers=_headers(key), timeout=30)
-        resp.raise_for_status()
+    except requests.exceptions.RequestException as exc:
+        return [], f"네트워크 연결 실패: {exc}"
+
+    if resp.status_code == 401:
+        return [], f"인증 실패(401): API 키가 올바른지 확인하세요. {resp.text[:200]}"
+    if resp.status_code == 403:
+        return [], (
+            "접근 거부(403): 배포 서버 IP가 차단되었을 수 있습니다"
+            f"(Cloudflare/방화벽). {resp.text[:200]}"
+        )
+    if resp.status_code >= 400:
+        return [], f"HTTP {resp.status_code}: {resp.text[:300]}"
+
+    try:
         payload = resp.json()
-    except Exception:
-        return []
+    except ValueError:
+        snippet = resp.text[:200]
+        # Cloudflare 차단 페이지는 HTML(에러 1010 등)로 오므로 JSON 파싱이 실패한다.
+        hint = ""
+        if "cloudflare" in snippet.lower() or "1010" in snippet:
+            hint = " → Cloudflare가 배포 서버 IP를 차단한 것으로 보입니다."
+        return [], f"응답이 JSON이 아님(차단 페이지 가능성){hint}: {snippet}"
+
     # OpenAI 호환: {"data": [{"id": ..., "name": ...}, ...]} / {"models":[...]} / 리스트
     data = payload.get("data") if isinstance(payload, dict) else payload
     if data is None and isinstance(payload, dict):
@@ -84,7 +104,19 @@ def list_models(namespace: str = ICA_NAMESPACE, api_key: str | None = None) -> l
             out.append({"label": str(label).strip(), "value": str(value)})
         elif isinstance(item, str):
             out.append({"label": item, "value": item})
-    return out
+    if not out:
+        return [], "모델 목록이 비어 있습니다(권한/네임스페이스를 확인하세요)."
+    return out, None
+
+
+def list_models(namespace: str = ICA_NAMESPACE, api_key: str | None = None) -> list[dict]:
+    """해당 네임스페이스에서 사용 가능한 모델 목록을 반환한다.
+
+    각 항목은 {"label": 표시용 이름, "value": chat 호출용 식별자} 형태.
+    실패하면 빈 리스트를 반환한다(앱은 수동 입력으로 폴백).
+    """
+    models, _ = probe_models(namespace, api_key)
+    return models
 
 
 def extract_json(text: str) -> dict:

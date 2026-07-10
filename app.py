@@ -68,13 +68,13 @@ def _reset():
 
 
 @st.cache_data(show_spinner=False)
-def _cached_models(namespace: str, key_fingerprint: str, _api_key: str) -> list:
-    """네임스페이스별 모델 목록 (키 지문으로 캐시 무효화). 항목: {label, value}.
+def _cached_models(namespace: str, key_fingerprint: str, _api_key: str):
+    """(models, error) 반환. error는 실패 원인 문자열(성공 시 None).
 
     _api_key는 앞의 언더스코어 때문에 캐시 키에서 제외된다(키 노출 방지). 대신
     key_fingerprint로 키가 바뀌면 캐시가 무효화된다.
     """
-    return analyzer.list_models(namespace, api_key=_api_key)
+    return analyzer.probe_models(namespace, api_key=_api_key)
 
 
 def _order_models(options: list, pin_label: str) -> list:
@@ -124,7 +124,9 @@ with st.sidebar:
 
     # 모델 목록 조회 (실패 시 수동 입력). 항목: {label(name), value(id)}
     key_fp = api_key[-6:] if has_key else ""
-    raw_models = _cached_models(namespace, key_fp, api_key) if has_key else []
+    raw_models, models_error = (
+        _cached_models(namespace, key_fp, api_key) if has_key else ([], None)
+    )
     if raw_models:
         options = _order_models(raw_models, DEFAULT_ASSISTANT_NAME)
         # 기본 선택 인덱스: 고정 항목이 있으면 0, 아니면 ICA_MODEL(value)과 매칭
@@ -150,7 +152,23 @@ with st.sidebar:
             placeholder="예: claude-3-5-sonnet",
         )
         if has_key:
-            st.caption("모델 목록을 불러오지 못했습니다. 키/권한/네임스페이스를 확인하세요.")
+            if models_error:
+                st.error(f"모델 목록 조회 실패: {models_error}")
+            st.caption(
+                "이 앱이 배포 서버(예: Streamlit Cloud)에서 실행 중이라면, ICA 게이트웨이가 "
+                "해당 서버 IP를 차단(Cloudflare/방화벽)했을 수 있습니다. 위 오류 메시지를 확인하세요."
+            )
+
+    # --- 연결 진단 (배포 환경 디버깅용) --------------------------------------
+    with st.expander("🔧 연결 진단"):
+        st.caption("현재 실행 서버에서 ICA 게이트웨이에 실제로 연결되는지 즉시 확인합니다.")
+        if st.button("연결 테스트", use_container_width=True, disabled=not has_key):
+            with st.spinner("ICA에 연결 시도 중…"):
+                _models, _err = analyzer.probe_models(namespace, api_key=api_key)
+            if _err:
+                st.error(f"실패: {_err}")
+            else:
+                st.success(f"성공: 모델 {len(_models)}개 조회됨")
 
     st.divider()
     if st.button("전체 초기화", use_container_width=True):
